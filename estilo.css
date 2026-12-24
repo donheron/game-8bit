@@ -1,0 +1,95 @@
+@font-face{font-family:VT323;src:url(fontes/vt323-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Pixelify;src:url(fontes/pixelify-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* cores tiradas dos sprites; cada mundo troca o céu, o chão e o horizonte */
+:root{--ceu:#dff6f5;--longe:#c2e3e8;--traco:#434a5f;--papel:#fff;--tinta:#2b3040;--suave:#5a6379;--ouro:#f4b41b;--acao:#e6482e;
+  --chao:url(sprites/chao-campo.png);--horizonte:url(sprites/horizonte-campo.png);--terra:#cb815e}
+[data-mundo=deserto]{--ceu:#fbc97b;--longe:#cb815e;--chao:url(sprites/chao-deserto.png);--horizonte:url(sprites/horizonte-deserto.png)}
+[data-mundo=neve]{--chao:url(sprites/chao-neve.png);--horizonte:url(sprites/horizonte-neve.png)}
+[data-mundo=noite]{--ceu:#2f2a52;--longe:#241f42;--horizonte:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:400 20px/1.2 VT323,ui-monospace,monospace;color:var(--tinta);display:flex;flex-direction:column;
+  background:linear-gradient(var(--ceu) 62%,var(--longe) 62%);transition:background-color .4s;position:relative;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  padding:0 max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+body::before{content:"";position:absolute;inset:auto 0 38%;height:96px;transform:translateY(24px);z-index:0;
+  background:var(--horizonte) 0 0/192px 96px repeat-x;image-rendering:pixelated}
+body>*{position:relative;z-index:1}
+h1,h2{margin:0;font-family:Pixelify,VT323,monospace;font-weight:700;line-height:1.05}
+h1{font-size:30px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+h1 img{width:48px;height:48px}
+img{image-rendering:pixelated}
+[data-mundo=noite] h1{color:#fff}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding:10px 0;flex-wrap:wrap}
+#hud,nav{display:flex;gap:8px;align-items:center}
+#hud{background:var(--traco);color:#fff;padding:6px 14px;gap:20px;border-radius:4px;font-size:24px;line-height:1.1}
+#hud span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#hud img{width:27px;height:27px;margin:-4px 0}
+#hud b{color:#ffd76a;font-weight:400;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--tinta);background:var(--papel);border:3px solid var(--traco);border-radius:4px;
+  padding:6px 12px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 var(--traco);touch-action:manipulation}
+button:hover{background:#fff3d1}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acao);outline-offset:2px}
+.forte{background:var(--ouro)}
+#abreRank{display:none}
+
+main{flex:1;min-height:0;display:flex;gap:16px;align-items:stretch}
+#palco{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;image-rendering:pixelated;border:4px solid var(--traco);border-radius:4px;background:#2f2a52}
+#fundoRank{flex:0 0 340px;display:flex;min-height:0;padding:4px 0 12px}
+#rank{background:var(--papel);border:4px solid var(--traco);border-radius:4px;width:100%;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.topo{display:flex;justify-content:space-between;align-items:center}
+h2{font-size:26px}
+#fechaRank{display:none}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abas .on{background:var(--ouro)}
+.lista{flex:1;overflow:auto;min-height:0}
+table{width:100%;font-size:22px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--papel);font-weight:400;font-size:17px;color:var(--suave);padding:4px}
+td{padding:6px 4px;border-top:2px solid #e4e8ee;white-space:nowrap}
+th,td{text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left;width:99%}
+tr.voce td{background:#fff3d1}
+tr.p1 td:first-child,tr.p2 td:first-child,tr.p3 td:first-child{color:var(--acao)}
+td.vazio{text-align:left!important;white-space:normal;color:var(--suave)}
+#aviso{margin:0;font-size:18px;color:var(--suave)}
+
+footer{margin:0 calc(-1*max(12px,env(safe-area-inset-right))) 0 calc(-1*max(12px,env(safe-area-inset-left)));height:72px;flex:none;
+  background:var(--chao) 0 0/72px 72px repeat-x;image-rendering:pixelated;display:flex;align-items:flex-end;justify-content:center}
+[data-mundo=noite] footer{background-color:#5b4a9c;background-blend-mode:multiply}
+footer p{margin:0 12px 6px;padding:2px 10px;background:var(--traco);color:#fff;border-radius:4px;font-size:18px;text-align:center}
+#touch{display:none;justify-content:space-between;touch-action:none;padding:10px 0}
+#touch div{display:flex;gap:12px}
+#touch button{width:76px;height:68px;font-size:28px;padding:0;touch-action:none}
+#touch button.on{background:var(--ouro)}
+
+.janela{position:fixed;inset:0;background:#2b3040cc;display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.caixa{background:var(--papel);border:4px solid var(--traco);border-radius:4px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto;display:grid;gap:12px}
+.caixa input{font:inherit;font-size:24px;width:100%;padding:10px;border:3px solid var(--traco);border-radius:4px;user-select:text;-webkit-user-select:text}
+
+/* telas estreitas: o ranking vira janela */
+@media (max-width:1000px){
+  #abreRank,#fechaRank{display:block}
+  #fundoRank{display:none}
+  #fundoRank.aberto{display:flex;position:fixed;inset:0;z-index:5;padding:12px;background:#2b3040cc;align-items:center;justify-content:center}
+  #rank{max-width:440px;max-height:100%}
+}
+@media (max-width:760px){
+  header{justify-content:center;padding:8px 0}
+  h1{font-size:24px}h1 img{width:36px;height:36px}
+  #hud{font-size:20px;gap:14px;order:3}
+}
+@media (pointer:coarse){#touch{display:flex}footer p{display:none}footer{height:36px}}
+@media (max-height:520px){
+  h1,footer{display:none}header{padding:6px 0;flex-wrap:nowrap}
+  #hud{font-size:20px}
+}
+/* celular deitado: botões por cima dos lados da tela */
+@media (pointer:coarse) and (max-height:520px){
+  #touch{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:4px;pointer-events:none;z-index:2}
+  #touch button{pointer-events:auto;opacity:.75}
+}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
